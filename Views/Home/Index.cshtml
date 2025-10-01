@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Biblioteca Virtual";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="text-center">
+        <h1 class="display-4 mb-3">Bem-vindo à Biblioteca Virtual</h1>
+        <p class="lead mb-4">Gerencie locações de livros com facilidade e eficiência.</p>
+
+        @if (User.Identity.IsAuthenticated)
+        {
+            <a href="@Url.Action("Index", "Locacoes")" class="btn btn-primary me-2">Ver Locações</a>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a href="@Url.Action("Dashboard", "Locacoes")" class="btn btn-info me-2">Ver Dashboard</a>
+                <a href="@Url.Action("Index", "Usuarios")" class="btn btn-secondary">Ver Usuários</a>
+            }
+        }
+        else
+        {
+            <p class="text-muted mt-4">Faça login para acessar o sistema.</p>
+            <a href="/Account/Login" class="btn btn-outline-primary">Entrar</a>
+        }
+    </div>
+</div>

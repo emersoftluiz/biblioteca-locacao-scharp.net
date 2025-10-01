@@ -1,0 +1,73 @@
+﻿@model IEnumerable<BibliotecaLocacao.Models.Locacao>
+@{
+    ViewData["Title"] = "Locações";
+    int? locacaoRenovadaId = TempData["LocacaoRenovadaId"] as int?;
+    var hoje = DateTime.Today;
+}
+
+<div class="container mt-4">
+    <h2>Locações</h2>
+
+    @if (TempData["MensagemRenovacao"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["MensagemRenovacao"]
+        </div>
+    }
+
+    @if (User.IsInRole("Admin"))
+    {
+        <a href="@Url.Action("Create")" class="btn btn-success mb-3 me-2">Nova Locação</a>
+        <a href="@Url.Action("RelatorioDevolucoes", "Locacoes")" class="btn btn-info mb-3">Relatório de Devoluções</a>
+        <a href="@Url.Action("Dashboard", "Locacoes")" class="btn btn-dark mb-3">Ver Dashboard</a>
+    }
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Livro</th>
+                <th>Usuário</th>
+                <th>Retirada</th>
+                <th>Prevista</th>
+                <th>Real</th>
+                <th>Status</th>
+                <th>Multa</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var locacao in Model)
+            {
+                <tr>
+                    <td>@locacao.Livro.Titulo</td>
+                    <td>@locacao.Usuario.Nome</td>
+                    <td>@locacao.DataRetirada.ToShortDateString()</td>
+                    <td>@locacao.DataDevolucaoPrevista.ToShortDateString()</td>
+                    <td>@(locacao.DataDevolucaoReal?.ToShortDateString() ?? "-")</td>
+                    <td>@locacao.Status</td>
+                    <td>R$ @locacao.Multa.ToString("F2")</td>
+                    <td>
+                        @if (locacao.Status == "Pendente")
+                        {
+                            bool podeRenovarHoje = locacao.DataDevolucaoPrevista.Date == hoje;
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a href="@Url.Action("Devolver", new { id = locacao.Id })" class="btn btn-sm btn-primary me-1">Devolver</a>
+
+                                @if (podeRenovarHoje && locacaoRenovadaId != locacao.Id)
+                                {
+                                    <a href="@Url.Action("Renovar", new { id = locacao.Id })" class="btn btn-sm btn-warning">Renovar</a>
+                                }
+                            }
+                            else if (locacao.Usuario.Email == User.Identity.Name && podeRenovarHoje && locacaoRenovadaId != locacao.Id)
+                            {
+                                <a href="@Url.Action("Renovar", new { id = locacao.Id })" class="btn btn-sm btn-warning">Renovar</a>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

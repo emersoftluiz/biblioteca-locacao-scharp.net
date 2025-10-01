@@ -1,0 +1,78 @@
+﻿@{
+    ViewData["Title"] = "Dashboard de Relatórios";
+    var livros = ViewBag.LivrosMaisLocados as IEnumerable<dynamic>;
+    var usuarios = ViewBag.UsuariosMaisAtivos as IEnumerable<dynamic>;
+    var status = ViewBag.StatusDistribuicao as IEnumerable<dynamic>;
+}
+
+<div class="container mt-4">
+    <h2>📊 Dashboard de Relatórios</h2>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <h4>📚 Livros mais locados</h4>
+            <table class="table table-bordered">
+                <thead>
+                    <tr><th>Título</th><th>Locações</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var livro in livros)
+                    {
+                        <tr>
+                            <td>@livro.Titulo</td>
+                            <td>@livro.Quantidade</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-6">
+            <h4>👤 Usuários com mais empréstimos</h4>
+            <table class="table table-bordered">
+                <thead>
+                    <tr><th>Nome</th><th>Empréstimos</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var usuario in usuarios)
+                    {
+                        <tr>
+                            <td>@usuario.Nome</td>
+                            <td>@usuario.Quantidade</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <h4>📈 Distribuição de status das locações</h4>
+            <canvas id="graficoStatus" height="100"></canvas>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('graficoStatus').getContext('2d');
+        const graficoStatus = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(status.Select(s => s.Status))),
+                    datasets: [{
+                        data: @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(status.Select(s => s.Quantidade))),
+                        backgroundColor: ['#007bff', '#ffc107', '#28a745', '#dc3545']
+                    }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,16 @@
+﻿@{
+    ViewData["Title"] = "Acesso Negado";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="container mt-4">
+    <h2 class="text-danger">Acesso Negado</h2>
+    <p>Você não tem permissão para acessar esta página.</p>
+
+    @if (!string.IsNullOrEmpty(returnUrl))
+    {
+        <p><strong>Destino bloqueado:</strong> @returnUrl</p>
+    }
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Voltar para a página inicial</a>
+</div>

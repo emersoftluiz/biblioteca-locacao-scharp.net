@@ -1,0 +1,34 @@
+﻿@model IEnumerable<BibliotecaLocacao.Models.Locacao>
+@{
+    ViewData["Title"] = "Relatório de Devoluções";
+}
+
+<div class="container mt-4">
+    <h2>Relatório de Devoluções Realizadas</h2>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Livro</th>
+                <th>Usuário</th>
+                <th>Retirada</th>
+                <th>Prevista</th>
+                <th>Devolução Real</th>
+                <th>Multa</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var locacao in Model)
+            {
+                <tr>
+                    <td>@locacao.Livro.Titulo</td>
+                    <td>@locacao.Usuario.Nome</td>
+                    <td>@locacao.DataRetirada.ToShortDateString()</td>
+                    <td>@locacao.DataDevolucaoPrevista.ToShortDateString()</td>
+                    <td>@locacao.DataDevolucaoReal?.ToShortDateString()</td>
+                    <td>R$ @locacao.Multa.ToString("F2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
